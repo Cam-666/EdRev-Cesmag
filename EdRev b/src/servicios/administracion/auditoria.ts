@@ -27,7 +27,8 @@ export async function listarAuditoria(f: FiltrosAuditoria) {
     total: total.rows[0]?.n ?? 0,
     items: rows.map((a) => ({
       id: String(a.id_auditoria),
-      revista: a.detalle?.revista ? siglaDe(Number(a.detalle.revista)) : 'reep',
+      // Las acciones sobre las cuentas no son de una revista: la página las muestra como «General».
+      revista: a.detalle?.revista ? siglaDe(Number(a.detalle.revista)) : null,
       articuloId: a.detalle?.articulo ? String(a.detalle.articulo) : null,
       tipo: a.accion,
       accion: a.detalle?.texto ?? a.accion,

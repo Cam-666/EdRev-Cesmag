@@ -45,7 +45,9 @@ export function FichaArticuloLayout() {
   const [editando, setEditando] = useState(false)
   const [cambiando, setCambiando] = useState(false)
   const puedeCerrar = usePermiso('cerrar-articulo')
-  const [cerrando, setCerrando] = useState(false)
+  const puedeReabrir = usePermiso('reabrir-articulo')
+  // «Cerrar proceso» abre la ventana sin estado elegido; «Asignar volumen y número» la abre con «Aprobado».
+  const [cerrando, setCerrando] = useState<false | 'libre' | 'aprobado'>(false)
   const base = `/${revista}/articulos/${encodeURIComponent(id)}`
 
   if (consulta.error instanceof ErrorApi && consulta.error.estado === 404) {
@@ -94,14 +96,22 @@ export function FichaArticuloLayout() {
                   </Boton>
                 )}
                 {puedeCerrar && ABIERTOS.includes(articulo.estado) && (
-                  <Boton variante="secundario" tamano="sm" onClick={() => setCerrando(true)}>
+                  <Boton variante="secundario" tamano="sm" onClick={() => setCerrando('libre')}>
                     Cerrar proceso
                   </Boton>
+                )}
+                {puedeReabrir && articulo.estado === 'archivado' && (
+                  <EnlaceBoton tamano="sm" to={`${base}/reabrir`}>
+                    Retomar el proceso
+                  </EnlaceBoton>
                 )}
               </>
             }
           />
-          <AvisoResultadoPares articulo={articulo} onAsignarPublicacion={() => setCerrando(true)} />
+          <AvisoResultadoPares
+            articulo={articulo}
+            onAsignarPublicacion={() => setCerrando('aprobado')}
+          />
           {requiereNuevaRevision(articulo) &&
             articulo.resultadoPares !== 'publicable-con-modificaciones' &&
             articulo.resultadoPares !== 'no-publicable' && (
@@ -136,7 +146,8 @@ export function FichaArticuloLayout() {
           />
           <CerrarProcesoModal
             articulo={articulo}
-            abierto={cerrando}
+            abierto={cerrando !== false}
+            estadoInicial={cerrando === 'aprobado' ? 'aprobado' : undefined}
             onCerrar={() => setCerrando(false)}
           />
           <CambiarRevistaModal

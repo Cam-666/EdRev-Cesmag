@@ -28,12 +28,16 @@ export function Pestanas({ etiqueta, pestanas, valor, valorInicial, onCambio }: 
       defaultValue={valor === undefined ? (valorInicial ?? primera) : undefined}
       onValueChange={onCambio}
     >
-      <Tabs.List aria-label={etiqueta} className="flex gap-1 border-b border-borde-base">
+      <Tabs.List
+        aria-label={etiqueta}
+        // En pantallas angostas las pestañas se desplazan de lado en vez de ensanchar la página.
+        className="flex gap-1 overflow-x-auto border-b border-borde-base"
+      >
         {pestanas.map((p) => (
           <Tabs.Trigger
             key={p.valor}
             value={p.valor}
-            className="-mb-px min-h-control border-b-2 border-transparent px-4 text-etiqueta-13 text-texto-secundario hover:text-texto-principal data-[state=active]:border-cesmag-azul data-[state=active]:text-cesmag-azul"
+            className="-mb-px min-h-control shrink-0 whitespace-nowrap border-b-2 border-transparent px-4 text-etiqueta-13 text-texto-secundario hover:text-texto-principal data-[state=active]:border-cesmag-azul data-[state=active]:text-cesmag-azul"
           >
             {p.etiqueta}
           </Tabs.Trigger>

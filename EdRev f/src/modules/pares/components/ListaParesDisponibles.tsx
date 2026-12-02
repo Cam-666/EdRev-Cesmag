@@ -36,6 +36,9 @@ export function ListaParesDisponibles({
     pagina: 1,
     porPagina: 50,
   })
+  // Solo para el aviso de la tabla vacía: si el directorio no tiene ningún par, el motivo es otro.
+  const directorio = usePares({ estado: 'todos', pagina: 1, porPagina: 1 })
+  const sinPares = directorio.data?.total === 0
 
   const columnas: Array<ColumnaTabla<ParListado>> = [
     { clave: 'nombre', encabezado: 'Par evaluador', render: (p) => p.nombre },
@@ -98,7 +101,9 @@ export function ListaParesDisponibles({
           vacio={
             q
               ? 'Ningún par disponible coincide con la búsqueda.'
-              : 'No hay pares disponibles: todos tienen una evaluación en curso o están bloqueados.'
+              : sinPares
+                ? 'Aún no hay pares registrados. Use «Registrar un candidato nuevo» para invitar al primero.'
+                : 'No hay pares disponibles: todos tienen una evaluación en curso o están bloqueados.'
           }
         />
       </EstadoConsulta>

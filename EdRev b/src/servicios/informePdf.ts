@@ -87,7 +87,7 @@ export function redactarResumen(etiquetaPeriodo: string, revistas: DatosRevista[
   }
   const parrafos = [
     `Durante ${periodo}, ${sujeto} ${verbo} ${cantidad(t.postulados, 'artículo postulado', 'artículos postulados')}, ` +
-      `de los cuales ${cantidad(t.aprobados, 'fue aprobado', 'fueron aprobados')} y ${cantidad(t.rechazados, 'fue rechazado', 'fueron rechazados')}.`,
+      `${t.postulados === 1 ? 'del cual' : 'de los cuales'} ${cantidad(t.aprobados, 'fue aprobado', 'fueron aprobados')} y ${cantidad(t.rechazados, 'fue rechazado', 'fueron rechazados')}.`,
   ]
   if (t.entregadas === 0) {
     parrafos.push(

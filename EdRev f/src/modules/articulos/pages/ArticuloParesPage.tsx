@@ -34,8 +34,10 @@ export function ArticuloParesPage() {
   const puedeAsignar = permiso && aprobado && regla.puede
   const abierto = puedeAsignar && params.get('asignar') === '1'
   // Por qué está bloqueado el botón, mostrado a su lado (un botón bloqueado solo no se explica solo).
-  const motivoBloqueo =
-    requiereNuevaRevision(articulo) && articulo.resultadoPares === 'publicable-con-modificaciones'
+  const cerrado = ['aprobado', 'rechazado', 'archivado'].includes(articulo.estado)
+  const motivoBloqueo = cerrado
+    ? 'El proceso del artículo está cerrado.'
+    : requiereNuevaRevision(articulo) && articulo.resultadoPares === 'publicable-con-modificaciones'
       ? 'Los pares ya evaluaron el artículo; el comité editorial debe revisar si los autores lo corrigieron.'
       : requiereNuevaRevision(articulo) && articulo.resultadoPares === 'no-publicable'
         ? 'Los pares calificaron el artículo como no publicable; el comité editorial decidirá su destino en una nueva ronda.'
@@ -77,11 +79,12 @@ export function ArticuloParesPage() {
         }
       >
         <p className="text-cuerpo-13 text-texto-secundario">
-          {puedeAsignarPares(articulo) || articulo.asignaciones.length > 0
+          {puedeAsignarPares(articulo) || articulo.asignaciones.length > 0 || cerrado
             ? `${Math.min(regla.lugares, PARES_BASE)} de ${PARES_BASE} pares evaluadores`
             : 'El comité editorial aún no ha aprobado el artículo.'}
         </p>
-        {permiso && !abierto && motivoBloqueo && (
+        {/* Cuando el artículo ya tiene sus pares, el motivo lo explica el aviso de abajo: no se repite aquí. */}
+        {permiso && !abierto && motivoBloqueo && !(aprobado && !regla.puede) && (
           <p id="motivo-asignar-par" className="text-cuerpo-13 text-texto-secundario">
             Asignar par no está disponible: {motivoBloqueo}
           </p>

@@ -29,6 +29,8 @@ export interface CerrarProcesoModalProps {
   articulo: ArticuloDetalle
   abierto: boolean
   onCerrar: () => void
+  /** Estado que sale elegido (desde «Asignar volumen y número», Aprobado). */
+  estadoInicial?: 'aprobado'
 }
 
 /** Se monta solo mientras está abierto, así cada vez que se abre empieza vacío. */
@@ -36,7 +38,7 @@ export function CerrarProcesoModal(props: CerrarProcesoModalProps) {
   return props.abierto ? <Contenido {...props} /> : null
 }
 
-function Contenido({ articulo, onCerrar }: CerrarProcesoModalProps) {
+function Contenido({ articulo, onCerrar, estadoInicial }: CerrarProcesoModalProps) {
   const cerrar = useCerrarArticulo(articulo.id)
   const {
     register,
@@ -46,7 +48,7 @@ function Contenido({ articulo, onCerrar }: CerrarProcesoModalProps) {
   } = useForm<CierreForm>({
     resolver: zodResolver(esquemaCierre),
     defaultValues: {
-      estado: '',
+      estado: estadoInicial ?? '',
       motivo: '',
       volumen: articulo.publicacion ? String(articulo.publicacion.volumen) : '',
       numero: articulo.publicacion ? String(articulo.publicacion.numero) : '',

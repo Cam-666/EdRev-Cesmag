@@ -21,7 +21,7 @@ export function AccesoLayout() {
         <Outlet />
       </main>
       <footer className="px-6 py-5 text-center text-cuerpo-13">
-        Revista Electrónica en Educación y Pedagogía · Revista Investigium IRE Ciencias Sociales y
+        Revista Electrónica en Educación y Pedagogía · Revista Investigium IRE: Ciencias Sociales y
         Humanas
       </footer>
     </div>

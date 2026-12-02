@@ -75,14 +75,17 @@ export async function aplicarRespuesta(
       [r === 'sin-respuesta' ? 'sin-respuesta' : 'no-participa', e.id_par],
     )
   }
+  // El historial nombra al par y su respuesta con las palabras de la página (no el código interno).
+  const par = await c.query<{ nombre: string }>('SELECT nombre FROM par_evaluador WHERE id_par = $1', [e.id_par])
+  const nombre = par.rows[0]?.nombre ?? 'el par'
   await auditar(c, {
     usuario: r === 'sin-respuesta' || porCorreo ? null : usuario,
     tabla: 'evaluacion',
     idRegistro: id,
     accion: r === 'acepto' || r === 'no-acepto' ? 'respuesta' : 'bloqueo',
     texto: porCorreo
-      ? `El par respondió desde el correo: ${ETIQUETA[r]}`
-      : `Registró la respuesta del par: ${r}`,
+      ? `${nombre} respondió desde el correo: ${ETIQUETA[r]}`
+      : `Registró la respuesta de ${nombre}: ${ETIQUETA[r]}`,
     revista: e.id_revista,
     articulo: e.id_articulo,
   })

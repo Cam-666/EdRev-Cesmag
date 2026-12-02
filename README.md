@@ -218,22 +218,29 @@ y `docker compose down -v` (apagar **y borrar** la base). Para cambiar una varia
 `docker compose up -d`. En producción ponga `ENLACE_DEMO=false` y `CORREO_MODO=brevo` (ver la sección de Brevo).
 Respaldo de la base: `docker compose exec -T db pg_dump -U edrev edrev > respaldo.sql` (el `-T` evita que la terminal altere el archivo).
 
-## Despliegue en Railway (API y base) y Vercel (interfaz)
+## Despliegue en Render (API y base) y Vercel (interfaz)
 
-Es la otra forma de publicar el sistema, sin servidor propio: la **base de datos y la API** corren en Railway y la
-**interfaz** en Vercel. Funciona con el mismo código; solo cambian las variables.
+Es la otra forma de publicar el sistema, sin servidor propio, y la que lo tiene hoy en internet: la **base de datos y
+la API** corren en Render y la **interfaz** en Vercel. Funciona con el mismo código; solo cambian las variables.
 
-1. **Railway.** Cree un proyecto y agregue **PostgreSQL**. Agregue un servicio desde el repositorio de GitHub con
-   **Root Directory** `EdRev b` (usa su `Dockerfile`) y, en **Settings › Networking**, genere un dominio público.
-   Variables del servicio: `DATABASE_URL` (referencia `${{Postgres.DATABASE_URL}}`), `JWT_SECRET`, `CORS_ORIGIN` y
-   `FRONTEND_URL` (ambas con la dirección de Vercel, sin `/` al final), `API_PUBLICA_URL` (el dominio de Railway),
-   `CORREO_MODO=brevo`, `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN`, `ENLACE_DEMO=false`. Railway define `PORT` por sí mismo.
-2. **Base inicial (una sola vez).** Con el `DATABASE_PUBLIC_URL` del servicio Postgres, desde `EdRev b`:
-   `psql "<DATABASE_PUBLIC_URL>" -f db/01_esquema.sql -f db/02_datos_iniciales.sql`.
-3. **Vercel.** Importe el mismo repositorio con **Root Directory** `EdRev f` (Vite; `vercel.json` ya reenvía las rutas
-   a `index.html`). Variables: `VITE_API_URL=https://<dominio-de-railway>/api` y `VITE_USE_MOCKS=false`. Cualquier cambio
-   de esas variables exige volver a desplegar, porque se incorporan al compilar.
-4. Compruebe `https://<dominio-de-railway>/api/salud` y entre a la dirección de Vercel.
+1. **Render — base de datos.** En **New › Postgres** cree una base PostgreSQL y copie su **Internal Database URL**
+   (la usa la API) y su **External Database URL** (para cargar la base inicial desde su equipo).
+2. **Render — API.** En **New › Web Service** conecte el repositorio de GitHub con **Root Directory** `EdRev b` y
+   **Language** `Docker` (usa su `Dockerfile`); Render le da un dominio fijo `https://<servicio>.onrender.com`.
+   Variables (**Environment**): `DATABASE_URL` (la Internal Database URL), `JWT_SECRET`, `CORS_ORIGIN` y
+   `FRONTEND_URL` (ambas con la dirección de Vercel, sin `/` al final), `API_PUBLICA_URL` (el dominio de Render),
+   `CORREO_MODO=brevo`, `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN`, `ENLACE_DEMO=false`. Render define `PORT` por sí mismo
+   y vuelve a desplegar la API con cada cambio que llega a la rama principal.
+3. **Base inicial (una sola vez).** Desde `EdRev b`, en Git Bash o una terminal de Linux o macOS:
+   `DATABASE_URL="<External Database URL>?sslmode=no-verify" npx tsx scripts/iniciarBase.ts`. Si no se hace, la API
+   no arranca y su registro muestra «relation … does not exist».
+4. **Vercel.** Importe el mismo repositorio con **Root Directory** `EdRev f` (Vite; `vercel.json` ya reenvía las rutas
+   a `index.html`). Variables: `VITE_API_URL=https://<servicio>.onrender.com/api` y `VITE_USE_MOCKS=false`. Cualquier
+   cambio de esas variables exige volver a desplegar, porque se incorporan al compilar.
+5. Compruebe `https://<servicio>.onrender.com/api/salud` y entre a la dirección de Vercel.
+
+En el plan gratuito de Render la API se suspende tras unos minutos sin uso y la primera petición siguiente tarda
+cerca de un minuto; revise en Render los límites vigentes de ese plan.
 
 ## Migración de los datos del Excel
 

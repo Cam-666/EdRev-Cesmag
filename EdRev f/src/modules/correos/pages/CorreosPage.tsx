@@ -43,7 +43,10 @@ export function CorreosPage() {
     setAviso(null)
     reintentar.mutate(correo.id, {
       onSuccess: () =>
-        setAviso({ tipo: 'exito', texto: `El correo a ${correo.destinatario} volvió a la cola y se enviará en unos instantes.` }),
+        setAviso({
+          tipo: 'exito',
+          texto: `El correo a ${correo.destinatario} volvió a la cola y se enviará en unos instantes.`,
+        }),
       onError: (e) =>
         setAviso({ tipo: 'error', texto: mensajeDeApi(e, 'No fue posible reintentar el envío.') }),
     })
@@ -76,7 +79,13 @@ export function CorreosPage() {
         titulo="Correos enviados"
         acciones={
           puedeReintentar && (
-            <Boton tamano="sm" cargando={fallidos.isPending} onClick={reintentarTodos}>
+            <Boton
+              tamano="sm"
+              cargando={fallidos.isPending}
+              // Sin fallidos ni correos en cola no hay nada que reintentar.
+              disabled={!datos || datos.fallidos + datos.enCola === 0}
+              onClick={reintentarTodos}
+            >
               Reintentar fallidos
             </Boton>
           )

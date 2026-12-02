@@ -56,14 +56,14 @@ export function DatosRevistaForm({ revista, datos }: DatosRevistaFormProps) {
       <h3 className="text-titulo-16">{nombre}</h3>
       <CampoTexto
         etiqueta={`ISSN de ${nombre}`}
-        ayuda="Se incluye en la constancia mediante el marcador {{issn}}."
+        ayuda="Se incluye en la constancia con el dato [ISSN de la revista]."
         autoComplete="off"
         error={errors.issn?.message}
         {...register('issn')}
       />
       <AreaTexto
         etiqueta={`Indexaciones de ${nombre}`}
-        ayuda="Escríbalas tal como deben leerse en la constancia, separadas por comas (por ejemplo: Publindex (categoría B), Redalyc y DOAJ). Se incluyen mediante el marcador {{indexaciones}}."
+        ayuda="Escríbalas tal como deben leerse en la constancia, separadas por comas (por ejemplo: Publindex (categoría B), Redalyc y DOAJ). Se incluyen con el dato [Indexaciones de la revista]."
         rows={4}
         error={errors.indexaciones?.message}
         {...register('indexaciones')}

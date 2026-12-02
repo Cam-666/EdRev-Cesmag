@@ -63,3 +63,11 @@ describe('ajustes pedidos por la dependencia', () => {
     expect(screen.queryByRole('tab', { name: 'Usuarios' })).toBeNull()
   })
 })
+
+describe('revisión del 2 de diciembre', () => {
+  it('la ficha de un artículo archivado ofrece «Retomar el proceso»', async () => {
+    montarRuta('/reep/articulos/2026-007')
+    const enlace = await screen.findByRole('link', { name: 'Retomar el proceso' })
+    expect(enlace).toHaveAttribute('href', '/reep/articulos/2026-007/reabrir')
+  })
+})

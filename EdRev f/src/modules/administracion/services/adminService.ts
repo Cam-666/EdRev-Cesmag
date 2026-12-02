@@ -23,8 +23,9 @@ export interface FiltrosAuditoria {
   porPagina: number
 }
 
-export interface EntradaAuditoriaGlobal extends EntradaAuditoria {
-  revista: Revista
+/** Una fila del registro completo; `revista` es null en las acciones que no son de una revista (las cuentas). */
+export interface EntradaAuditoriaGlobal extends Omit<EntradaAuditoria, 'revista'> {
+  revista: Revista | null
 }
 
 export interface RespuestaAuditoria {

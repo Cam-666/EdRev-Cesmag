@@ -35,6 +35,12 @@ export function AvisoResultadoPares({
   const decidir = useDecidirNoPublicable(articulo.id)
   const [confirmando, setConfirmando] = useState(false)
   const resultado = articulo.resultadoPares
+  // Solo se recuerda emitir las constancias mientras quede alguna entrega sin constancia.
+  const constancias = articulo.asignaciones.some(
+    (a) => a.estado === 'entrego' && !a.constanciaEmitida,
+  )
+    ? CONSTANCIAS
+    : ''
   const estado = articulo.estado
   const irAlComite = (
     <EnlaceBoton
@@ -64,7 +70,7 @@ export function AvisoResultadoPares({
         {abierto
           ? 'Los pares evaluadores calificaron el artículo como publicable. Ya puede asignarle el volumen y el número para cerrar el proceso como aprobado.'
           : 'Los pares evaluadores calificaron el artículo como publicable y el proceso se cerró como aprobado.'}
-        {CONSTANCIAS}
+        {constancias}
       </Alerta>
     )
   }
@@ -103,7 +109,7 @@ export function AvisoResultadoPares({
         Los pares evaluadores calificaron el artículo como publicable con modificaciones
         sustanciales. Con su constancia termina la participación de los pares; el artículo pasa a la
         siguiente ronda del comité editorial, que verificará si los autores lo corrigieron y
-        decidirá si se aprueba su publicación.{CONSTANCIAS}
+        decidirá si se aprueba su publicación.{constancias}
       </Alerta>
     )
   }
@@ -170,7 +176,7 @@ export function AvisoResultadoPares({
     return (
       <Alerta tipo="informacion" titulo="Resultado de la evaluación por pares" accion={irAlComite}>
         Los pares evaluadores calificaron el artículo como no publicable y se abrió una nueva ronda
-        de revisión del comité, que decidirá el destino del artículo.{CONSTANCIAS}
+        de revisión del comité, que decidirá el destino del artículo.{constancias}
       </Alerta>
     )
   }
@@ -179,7 +185,7 @@ export function AvisoResultadoPares({
     return (
       <Alerta tipo="informacion" titulo="Resultado de la evaluación por pares">
         Los pares evaluadores calificaron el artículo como no publicable y se decidió no abrir otra
-        ronda del comité: el proceso se cerró y el artículo quedó rechazado.{CONSTANCIAS}
+        ronda del comité: el proceso se cerró y el artículo quedó rechazado.{constancias}
       </Alerta>
     )
   }

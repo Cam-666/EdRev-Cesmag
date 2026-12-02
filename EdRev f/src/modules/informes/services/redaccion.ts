@@ -36,7 +36,7 @@ export function redactarResumen(informe: Informe): string[] {
   const parrafos: string[] = []
   parrafos.push(
     `Durante ${periodo}, ${sujeto} ${verbo} ${cantidad(postulados, 'artículo postulado', 'artículos postulados')}, ` +
-      `de los cuales ${cantidad(informe.aprobados.total, 'fue aprobado', 'fueron aprobados')} y ` +
+      `${postulados === 1 ? 'del cual' : 'de los cuales'} ${cantidad(informe.aprobados.total, 'fue aprobado', 'fueron aprobados')} y ` +
       `${cantidad(informe.rechazados.total, 'fue rechazado', 'fueron rechazados')}.`,
   )
 

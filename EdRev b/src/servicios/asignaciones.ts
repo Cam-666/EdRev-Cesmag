@@ -20,6 +20,14 @@ import { aplicarResultadoDePares } from './resultadoPares.js'
 
 export type ConceptoPar = 'publicable' | 'publicable-con-modificaciones' | 'no-publicable' | 'pendiente-formato'
 
+/** El concepto con las palabras de la página, para el historial. */
+const ETIQUETA_CONCEPTO: Record<ConceptoPar, string> = {
+  publicable: 'Publicable',
+  'publicable-con-modificaciones': 'Publicable con modificaciones sustanciales',
+  'no-publicable': 'No publicable',
+  'pendiente-formato': 'Pendiente formato de evaluación',
+}
+
 /** Un par disponible de la base (por id) o un candidato nuevo, ya validado. */
 export type PartePorAsignar = { parId: string } | { nuevo: DatosPar }
 
@@ -33,8 +41,10 @@ async function evaluacionDeRevista(c: Cliente, revista: number, id: number) {
     concepto: string | null
     fecha_asignacion: Date
     id_revista: number
+    par: string
   }>(
-    `SELECT e.*, a.id_revista FROM evaluacion e JOIN articulo a ON a.id_articulo = e.id_articulo
+    `SELECT e.*, a.id_revista, p.nombre AS par FROM evaluacion e
+       JOIN articulo a ON a.id_articulo = e.id_articulo JOIN par_evaluador p ON p.id_par = e.id_par
       WHERE e.id_evaluacion = $1 AND a.id_revista = $2`,
     [id, revista],
   )
@@ -155,7 +165,9 @@ export async function marcarEntrega(
       tabla: 'evaluacion',
       idRegistro: id,
       accion: 'entrega',
-      texto: 'Marcó la entrega de la evaluación',
+      texto: datos.concepto
+        ? `Marcó la entrega de la evaluación de ${e.par}, con el concepto «${ETIQUETA_CONCEPTO[datos.concepto]}»`
+        : `Marcó la entrega de la evaluación de ${e.par}`,
       revista,
       articulo: e.id_articulo,
     })
@@ -176,7 +188,7 @@ export async function registrarConcepto(revista: number, id: number, concepto: C
     tabla: 'evaluacion',
     idRegistro: id,
     accion: 'revision',
-    texto: `Registró el concepto del par: ${concepto}`,
+    texto: `Registró el concepto de ${e.par}: «${ETIQUETA_CONCEPTO[concepto]}»`,
     revista,
     articulo: e.id_articulo,
   })

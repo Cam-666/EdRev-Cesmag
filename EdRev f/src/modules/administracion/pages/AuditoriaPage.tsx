@@ -1,7 +1,8 @@
 /*
  * AuditoriaPage — Registro de auditoría (/administracion/auditoria): quién hizo qué y cuándo en las dos revistas
  * (cambios de estado, ediciones, correos enviados y constancias emitidas), con filtros por revista, usuario y
- * tipo, y exportable. Es una pantalla de las dos revistas: cada fila dice a cuál pertenece. Solo para la Administradora.
+ * tipo, y exportable. Es una pantalla de las dos revistas: cada fila dice a cuál pertenece (o «General» si la acción
+ * no es de una revista, como crear una cuenta). La ven la Administradora y las auxiliares.
  */
 import { useState } from 'react'
 import { ETIQUETA_TIPO_AUDITORIA } from '../config/perfiles'
@@ -55,7 +56,11 @@ export function AuditoriaPage() {
       render: (e) => (e.usuario === 'Sistema' ? 'Sistema' : abreviarNombre(e.usuario)),
       className: 'whitespace-nowrap',
     },
-    { clave: 'revista', encabezado: 'Revista', render: (e) => REVISTAS[e.revista].nombreCorto },
+    {
+      clave: 'revista',
+      encabezado: 'Revista',
+      render: (e) => (e.revista ? REVISTAS[e.revista].nombreCorto : 'General'),
+    },
     { clave: 'accion', encabezado: 'Acción', render: (e) => e.accion },
   ]
 
@@ -66,7 +71,7 @@ export function AuditoriaPage() {
       ...datos.items.map((e) => [
         e.fecha,
         e.usuario,
-        REVISTAS[e.revista].nombreCorto,
+        e.revista ? REVISTAS[e.revista].nombreCorto : 'General',
         ETIQUETA_TIPO_AUDITORIA[e.tipo],
         e.accion,
       ]),
@@ -86,7 +91,9 @@ export function AuditoriaPage() {
         }
       >
         <p role="status" className="text-cuerpo-13 text-texto-secundario">
-          {datos ? `${datos.total} acciones registradas en ambas revistas` : ' '}
+          {datos
+            ? `${datos.total} ${datos.total === 1 ? 'acción registrada' : 'acciones registradas'} en ambas revistas`
+            : ' '}
         </p>
       </EncabezadoPagina>
 

@@ -37,7 +37,8 @@ export function FilaParAsignado({
       >
         {orden}
       </span>
-      <div className="min-w-0 flex-1">
+      {/* Al menos 12 rem para el nombre: si no caben las acciones, pasan al renglón siguiente. */}
+      <div className="basis-48 min-w-0 flex-1 shrink-0">
         <p className="flex items-center gap-2 text-cuerpo-15-enfasis text-texto-principal">
           {nombre}
           {esDesempate && (

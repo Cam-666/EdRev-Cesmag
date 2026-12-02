@@ -40,8 +40,10 @@ export function Tabla<T>({
   vacio = 'No hay registros para mostrar.',
   renderFila,
 }: TablaProps<T>) {
+  // «relative»: los textos solo para lectores de pantalla (posición absoluta) quedan dentro del desplazamiento
+  // horizontal; sin él, en un celular ensanchaban toda la página.
   return (
-    <div className="overflow-x-auto rounded-lg border border-borde-base bg-superficie-tarjeta shadow-tarjeta">
+    <div className="relative overflow-x-auto rounded-lg border border-borde-base bg-superficie-tarjeta shadow-tarjeta">
       <table
         className="w-full border-collapse text-left text-cuerpo-15"
         aria-busy={cargando || undefined}
